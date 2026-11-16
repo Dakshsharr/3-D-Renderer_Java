@@ -1,0 +1,13 @@
+# Java build output
+out/
+target/
+*.class
+
+# IDE metadata
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
