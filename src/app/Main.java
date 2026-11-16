@@ -7,6 +7,9 @@ import renderer.Renderer;
 import scene.Light;
 import scene.Mesh;
 import scene.ObjLoader;
+import javax.swing.AbstractAction;
+import javax.swing.Action;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -14,6 +17,7 @@ import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.TransferHandler;
+import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.event.KeyEvent;
@@ -40,7 +44,6 @@ public final class Main {
     public static void main(String[] args) throws Exception {
         int width = 800;
         int height = 600;
-        double aspect = (double) width / height;
 
         Framebuffer backBuffer = new Framebuffer(width, height);
         Renderer renderer = new Renderer(backBuffer);
@@ -60,6 +63,9 @@ public final class Main {
                 controls.resetView();
                 panel.requestFocusInWindow();
             });
+            FullscreenToggler fullscreen = new FullscreenToggler(frame, panel);
+            controls.setWindowActions(fullscreen);
+            Action openAction = createOpenAction(opener, panel);
             panelReference.set(panel);
 
             panel.addMouseListener(controls);
@@ -67,11 +73,13 @@ public final class Main {
             panel.addMouseWheelListener(controls);
             panel.addKeyListener(controls);
             panel.setFocusable(true);
-            panel.setTransferHandler(dropHandler(opener));   
+            panel.setTransferHandler(dropHandler(opener));
+            bindOpenShortcut(panel, openAction);
 
-            frame.setJMenuBar(buildMenu(opener, panel));
+            frame.setJMenuBar(buildMenu(openAction, fullscreen));
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.add(panel);
+            frame.setMinimumSize(new Dimension(480, 360));
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
@@ -86,6 +94,15 @@ public final class Main {
             long frameStart = System.nanoTime();
             double dt = (frameStart - lastFrame) / 1e9;   
             lastFrame = frameStart;
+
+            int viewWidth = panel.getViewWidth();
+            int viewHeight = panel.getViewHeight();
+            if (viewWidth >= 16 && viewHeight >= 16
+                    && (viewWidth != backBuffer.getWidth() || viewHeight != backBuffer.getHeight())) {
+                backBuffer = new Framebuffer(viewWidth, viewHeight);
+                renderer = new Renderer(backBuffer);
+            }
+            double aspect = (double) backBuffer.getWidth() / backBuffer.getHeight();
 
             if (controls.isSpinning()) {
                 angle += SPIN_SPEED * dt;
@@ -102,8 +119,9 @@ public final class Main {
                 String.format("FPS %.0f    render %.1f ms", stats.getFps(), stats.getRenderMs()),
                 String.format("%s: triangles drawn %d of %d",
                               model.name, drawn, model.mesh.triangleCount()),
+                String.format("resolution: %d x %d", backBuffer.getWidth(), backBuffer.getHeight()),
                 "mode: " + mode.name().toLowerCase(),
-                "drag = orbit   wheel = zoom   W = wireframe   space = spin   R = reset",
+                "drag = orbit   wheel = zoom   W = wireframe   space = spin   R = reset   F11 = fullscreen   Esc = windowed",
                 "Ctrl+O = open model (or drop a .obj file on the window)");
 
             long sleepMs = TARGET_FRAME_MS - (System.nanoTime() - frameStart) / 1_000_000;
@@ -126,18 +144,17 @@ public final class Main {
         }
     }
 
-    private static JMenuBar buildMenu(ModelOpener opener, RenderPanel panel) {
+    private static JMenuBar buildMenu(Action openAction, FullscreenToggler fullscreen) {
         int menuKey = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();   
 
-        JMenuItem open = new JMenuItem("Open model...");
+        JMenuItem open = new JMenuItem(openAction);
         open.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, menuKey));
-        open.addActionListener(e -> {
-            opener.chooseAndOpen();
-            panel.requestFocusInWindow();   
-        });
 
         JMenuItem exit = new JMenuItem("Exit");
         exit.addActionListener(e -> System.exit(0));
+
+        JMenuItem fullscreenItem = new JMenuItem("Fullscreen (F11)");
+        fullscreenItem.addActionListener(e -> fullscreen.toggleFullscreen());
 
         JMenu file = new JMenu("File");
         file.setMnemonic(KeyEvent.VK_F);
@@ -145,9 +162,30 @@ public final class Main {
         file.addSeparator();
         file.add(exit);
 
+        JMenu view = new JMenu("View");
+        view.add(fullscreenItem);
+
         JMenuBar bar = new JMenuBar();
         bar.add(file);
+        bar.add(view);
         return bar;
+    }
+
+    private static Action createOpenAction(ModelOpener opener, RenderPanel panel) {
+        return new AbstractAction("Open model...") {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                opener.chooseAndOpen();
+                panel.requestFocusInWindow();
+            }
+        };
+    }
+
+    private static void bindOpenShortcut(RenderPanel panel, Action openAction) {
+        int menuKey = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+             .put(KeyStroke.getKeyStroke(KeyEvent.VK_O, menuKey), "open-model");
+        panel.getActionMap().put("open-model", openAction);
     }
 
    

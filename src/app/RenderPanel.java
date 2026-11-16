@@ -2,6 +2,8 @@ package app;
 
 import renderer.Framebuffer;
 import javax.swing.JPanel;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -13,21 +15,48 @@ public final class RenderPanel extends JPanel {
 
     private static final Font HUD_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 13);
 
-    private final Framebuffer front;            
+    private final Dimension preferred;
+    private Framebuffer front;
     private final Object lock = new Object();
     private volatile String[] hud = new String[0];
+    private volatile int viewWidth;
+    private volatile int viewHeight;
 
     public RenderPanel(int width, int height) {
+        this.preferred = new Dimension(width, height);
         this.front = new Framebuffer(width, height);
+        this.viewWidth = width;
+        this.viewHeight = height;
+        setBackground(new Color(0x202020));
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                viewWidth = getWidth();
+                viewHeight = getHeight();
+            }
+        });
     }
 
     /** Called by the render thread when a frame is finished. */
     public void present(Framebuffer finished) {
         synchronized (lock) {
+            if (front.getWidth() != finished.getWidth()
+                    || front.getHeight() != finished.getHeight()) {
+                front = new Framebuffer(finished.getWidth(), finished.getHeight());
+            }
             front.copyColorsFrom(finished);
         }
         repaint();
     }
+
+    public int getViewWidth() {
+        return viewWidth;
+    }
+
+    public int getViewHeight() {
+        return viewHeight;
+    }
+
     public void setHud(String... lines) {
         this.hud = lines;
     }
@@ -55,6 +84,6 @@ public final class RenderPanel extends JPanel {
 
     @Override
     public Dimension getPreferredSize() {
-        return new Dimension(front.getWidth(), front.getHeight());
+        return new Dimension(preferred);
     }
 }

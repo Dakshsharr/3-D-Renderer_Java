@@ -11,6 +11,11 @@ import java.awt.event.MouseWheelEvent;
 
 public final class Controls extends MouseAdapter implements KeyListener {
 
+    public interface WindowActions {
+        void toggleFullscreen();
+        void exitFullscreen();
+    }
+
     private static final double DRAG_SPEED = 0.01;                    
     private static final double ZOOM_STEP = 1.1;                      
     private static final double MAX_PITCH = Math.toRadians(89);       
@@ -25,6 +30,7 @@ public final class Controls extends MouseAdapter implements KeyListener {
     private double distance = START_DISTANCE;
     private boolean spinning = true;
     private RenderMode mode = RenderMode.SOLID;
+    private WindowActions windowActions;
 
     private int lastX;   
     private int lastY;
@@ -53,6 +59,10 @@ public final class Controls extends MouseAdapter implements KeyListener {
         distance = START_DISTANCE;
     }
 
+    public synchronized void setWindowActions(WindowActions windowActions) {
+        this.windowActions = windowActions;
+    }
+
     @Override
     public void mousePressed(MouseEvent e) {
         lastX = e.getX();
@@ -79,19 +89,39 @@ public final class Controls extends MouseAdapter implements KeyListener {
     }
 
     @Override
-    public synchronized void keyPressed(KeyEvent e) {
-        switch (e.getKeyCode()) {
-            case KeyEvent.VK_SPACE:
-                spinning = !spinning;
-                break;
-            case KeyEvent.VK_W:
-                mode = (mode == RenderMode.SOLID) ? RenderMode.WIREFRAME : RenderMode.SOLID;
-                break;
-            case KeyEvent.VK_R:
-                resetView();
-                break;
-            default:
-                break;
+    public void keyPressed(KeyEvent e) {
+        WindowActions actions;
+        int windowAction = 0;
+        synchronized (this) {
+            switch (e.getKeyCode()) {
+                case KeyEvent.VK_SPACE:
+                    spinning = !spinning;
+                    return;
+                case KeyEvent.VK_W:
+                    mode = (mode == RenderMode.SOLID) ? RenderMode.WIREFRAME : RenderMode.SOLID;
+                    return;
+                case KeyEvent.VK_R:
+                    resetView();
+                    return;
+                case KeyEvent.VK_F11:
+                    actions = windowActions;
+                    windowAction = 1;
+                    break;
+                case KeyEvent.VK_ESCAPE:
+                    actions = windowActions;
+                    windowAction = 2;
+                    break;
+                default:
+                    return;
+            }
+        }
+
+        if (actions != null) {
+            if (windowAction == 1) {
+                actions.toggleFullscreen();
+            } else {
+                actions.exitFullscreen();
+            }
         }
     }
 
