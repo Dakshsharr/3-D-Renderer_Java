@@ -10,6 +10,9 @@ public final class Framebuffer{
     private final float[] depth;
 
     public Framebuffer(int width, int height){
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("width and height must be positive");
+        }
         this.width = width;
         this.height = height;
         this.image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);

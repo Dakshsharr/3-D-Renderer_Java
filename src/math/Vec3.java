@@ -23,7 +23,7 @@ public final class Vec3{
     public Vec3 mul(Vec3 a){// only useful for colors
         return new Vec3(x*a.x, y*a.y, z*a.z);
     }
-    public Vec3 negate(double a){
+    public Vec3 negate(){
         return new Vec3(-x, -y, -z);
     }
     //dot product

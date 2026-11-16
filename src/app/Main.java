@@ -112,7 +112,7 @@ public final class Main {
 
 
     private static Loaded startingModel(String[] args) {
-        String path = args.length > 0 ? args[0] : "models/sphere.obj";
+        String path = args.length > 0 ? args[0] : "models/teapot.obj";
         try {
             return new Loaded(ObjLoader.load(path), new File(path).getName());
         } catch (Exception e) {

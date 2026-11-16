@@ -34,11 +34,9 @@ public final class Renderer {
         int drawn = 0;
 
         for (int t = 0; t < mesh.triangleCount(); t++) {
-            int[] tri = mesh.getTriangle(t);
-
-            Vec3 w0 = model.transform(mesh.getVertex(tri[0]));
-            Vec3 w1 = model.transform(mesh.getVertex(tri[1]));
-            Vec3 w2 = model.transform(mesh.getVertex(tri[2]));
+            Vec3 w0 = model.transform(mesh.getVertex(mesh.vertexIndex(t, 0)));
+            Vec3 w1 = model.transform(mesh.getVertex(mesh.vertexIndex(t, 1)));
+            Vec3 w2 = model.transform(mesh.getVertex(mesh.vertexIndex(t, 2)));
 
             Vec3 normal = w2.sub(w0).cross(w1.sub(w0)).normalize();
             if (normal.dot(camPos.sub(w0)) <= 0) {

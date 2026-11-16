@@ -7,10 +7,10 @@ public final class Mat4{
         if (values.length != 16) {
             throw new IllegalArgumentException("Mat4 needs exactly 16 values");
         }
-        this.m = values;
+        this.m = values.clone();
     }
     public double[] getValues() {
-        return m;
+        return m.clone();
     } 
     public double get(int row, int col) {
         return m[row * 4 + col];
@@ -41,8 +41,18 @@ public final class Mat4{
         });
     }
     public static Mat4 lookAt(Vec3 eye, Vec3 target, Vec3 up) {
+        if (eye == null || target == null || up == null) {
+            throw new IllegalArgumentException("eye, target, and up must not be null");
+        }
         Vec3 f = target.sub(eye).normalize();   // forward
-        Vec3 r = up.cross(f).normalize();       // right
+        if (f.lengthSquared() == 0) {
+            throw new IllegalArgumentException("eye must not equal target");
+        }
+        Vec3 normalizedUp = up.normalize();
+        if (normalizedUp.lengthSquared() == 0 || Math.abs(normalizedUp.dot(f)) > 0.999) {
+            normalizedUp = Math.abs(f.y) < 0.999 ? Vec3.UP : new Vec3(1, 0, 0);
+        }
+        Vec3 r = normalizedUp.cross(f).normalize(); // right
         Vec3 u = f.cross(r);                    // true up
         return new Mat4(new double[] {
             r.x, r.y, r.z, -r.dot(eye),

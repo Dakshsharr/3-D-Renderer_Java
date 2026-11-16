@@ -12,9 +12,12 @@ public final class Mesh {
         if (colors.length != triangles.length) {
             throw new IllegalArgumentException("Need exactly one colour per triangle");
         }
-        this.vertices = vertices;
-        this.triangles = triangles;
-        this.colors = colors;
+        this.vertices = vertices.clone();
+        this.triangles = new int[triangles.length][];
+        for (int i = 0; i < triangles.length; i++) {
+            this.triangles[i] = triangles[i].clone();
+        }
+        this.colors = colors.clone();
     }
 
     public int triangleCount() {
@@ -25,16 +28,16 @@ public final class Mesh {
         return vertices[index];
     }
 
-    /** Returns the three vertex indices of triangle t. */
-    public int[] getTriangle(int t) {
-        return triangles[t];
+    /** Returns one vertex index from triangle t without allocating. */
+    public int vertexIndex(int triangle, int corner) {
+        return triangles[triangle][corner];
     }
 
     public int getColor(int t) {
         return colors[t];
     }
 
-    /** A cube centred on the origin, 2 units wide, with a different colour on each face. */
+    /** A cube centred on the origin, 2 units wide, with cyan triangles on every face. */
     public static Mesh cube() {
         Vec3[] vertices = {
             new Vec3(-1, -1, -1), new Vec3( 1, -1, -1), new Vec3( 1,  1, -1), new Vec3(-1,  1, -1),
