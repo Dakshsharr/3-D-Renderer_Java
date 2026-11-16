@@ -25,7 +25,8 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class Main {
 
     private static final double SPIN_SPEED = 1.2;    
-    private static final long FRAME_MS = 4;         
+    // There is no benefit to rendering faster than the display can present frames.
+    private static final long TARGET_FRAME_MS = 16;
 
     private static final class Loaded {
         final Mesh mesh;
@@ -42,7 +43,6 @@ public final class Main {
         double aspect = (double) width / height;
 
         Framebuffer backBuffer = new Framebuffer(width, height);
-        RenderPanel panel = new RenderPanel(width, height);
         Renderer renderer = new Renderer(backBuffer);
         Controls controls = new Controls();
         FpsCounter stats = new FpsCounter();
@@ -50,14 +50,18 @@ public final class Main {
 
         AtomicReference<Loaded> current = new AtomicReference<>(startingModel(args));
 
-        JFrame frame = new JFrame("3D renderer");
-        ModelOpener opener = new ModelOpener(frame, (mesh, file) -> {
-            current.set(new Loaded(mesh, file.getName()));
-            controls.resetView();
-            panel.requestFocusInWindow();
-        });
+        AtomicReference<RenderPanel> panelReference = new AtomicReference<>();
 
         SwingUtilities.invokeAndWait(() -> {
+            RenderPanel panel = new RenderPanel(width, height);
+            JFrame frame = new JFrame("3D renderer");
+            ModelOpener opener = new ModelOpener(frame, (mesh, file) -> {
+                current.set(new Loaded(mesh, file.getName()));
+                controls.resetView();
+                panel.requestFocusInWindow();
+            });
+            panelReference.set(panel);
+
             panel.addMouseListener(controls);
             panel.addMouseMotionListener(controls);
             panel.addMouseWheelListener(controls);
@@ -73,6 +77,7 @@ public final class Main {
             frame.setVisible(true);
             panel.requestFocusInWindow();
         });
+        RenderPanel panel = panelReference.get();
 
         double angle = 0;
         long lastFrame = System.nanoTime();
@@ -101,7 +106,7 @@ public final class Main {
                 "drag = orbit   wheel = zoom   W = wireframe   space = spin   R = reset",
                 "Ctrl+O = open model (or drop a .obj file on the window)");
 
-            long sleepMs = FRAME_MS - (System.nanoTime() - frameStart) / 1_000_000;
+            long sleepMs = TARGET_FRAME_MS - (System.nanoTime() - frameStart) / 1_000_000;
             try {
                 Thread.sleep(Math.max(1, sleepMs));
             } catch (InterruptedException e) {

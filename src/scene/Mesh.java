@@ -24,6 +24,10 @@ public final class Mesh {
         return triangles.length;
     }
 
+    public int vertexCount() {
+        return vertices.length;
+    }
+
     public Vec3 getVertex(int index) {
         return vertices[index];
     }

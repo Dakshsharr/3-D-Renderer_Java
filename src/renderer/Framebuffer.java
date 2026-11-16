@@ -43,19 +43,24 @@ public final class Framebuffer{
     }
     //using bresenham's line drawing algo(draws line between 2 points)
     public void drawLine(int x0, int y0, int x1, int y1, int color){
-        int dx = Math.abs(x1-x0);
-        int dy = Math.abs(y1-y0);
-        int sx = (x0<x1)? 1 : -1;
-        int sy = (y0<y1)? 1: -1;
-        int err = dx-dy;
-        int x = x0;
-        int y = y0;
+        if ((x0 < 0 && x1 < 0) || (x0 >= width && x1 >= width)
+                || (y0 < 0 && y1 < 0) || (y0 >= height && y1 >= height)) {
+            return;
+        }
+
+        long dx = Math.abs((long) x1 - x0);
+        long dy = Math.abs((long) y1 - y0);
+        long sx = (x0 < x1) ? 1 : -1;
+        long sy = (y0 < y1) ? 1 : -1;
+        long err = dx - dy;
+        long x = x0;
+        long y = y0;
         while(true){
-            setPixel(x,y,color);
+            setPixel((int) x, (int) y, color);
             if(x == x1 && y == y1){
                 break;
             }
-            int e2 = 2*err;
+            long e2 = 2 * err;
             if (e2 > -dy) {
                 err-=dy;
                 x+=sx;
