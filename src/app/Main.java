@@ -115,14 +115,17 @@ public final class Main {
 
             stats.tick(System.nanoTime() - frameStart);
 
-            panel.setHud(
-                String.format("FPS %.0f    render %.1f ms", stats.getFps(), stats.getRenderMs()),
-                String.format("%s: triangles drawn %d of %d",
-                              model.name, drawn, model.mesh.triangleCount()),
-                String.format("resolution: %d x %d", backBuffer.getWidth(), backBuffer.getHeight()),
-                "mode: " + mode.name().toLowerCase(),
-                "drag = orbit   wheel = zoom   W = wireframe   space = spin   R = reset   F11 = fullscreen   Esc = windowed",
-                "Ctrl+O = open model (or drop a .obj file on the window)");
+            panel.setHud(new HudInfo(
+                model.name,
+                drawn,
+                model.mesh.triangleCount(),
+                stats.getFps(),
+                stats.getRenderMs(),
+                backBuffer.getWidth(),
+                backBuffer.getHeight(),
+                mode == RenderMode.SOLID ? "solid" : "wireframe",
+                controls.isHelpVisible(),
+                controls.isHudVisible()));
 
             long sleepMs = TARGET_FRAME_MS - (System.nanoTime() - frameStart) / 1_000_000;
             try {
@@ -135,7 +138,14 @@ public final class Main {
 
 
     private static Loaded startingModel(String[] args) {
-        String path = args.length > 0 ? args[0] : "models/teapot.obj";
+        String path;
+        if (args.length > 0) {
+            path = args[0];
+        } else {
+            File modelFromRoot = new File("models/utah_teapot.obj");
+            File modelFromSrc = new File("../models/utah_teapot.obj");
+            path = modelFromRoot.isFile() ? modelFromRoot.getPath() : modelFromSrc.getPath();
+        }
         try {
             return new Loaded(ObjLoader.load(path), new File(path).getName());
         } catch (Exception e) {

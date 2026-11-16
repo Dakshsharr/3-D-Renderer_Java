@@ -21,7 +21,7 @@ public final class Controls extends MouseAdapter implements KeyListener {
     private static final double MAX_PITCH = Math.toRadians(89);       
     private static final double MIN_DISTANCE = 1.5;
     private static final double MAX_DISTANCE = 50;
-    private static final double START_DISTANCE = 5;
+    private static final double START_DISTANCE = 3.5;
 
     private final Vec3 target = Vec3.ZERO;
 
@@ -30,6 +30,8 @@ public final class Controls extends MouseAdapter implements KeyListener {
     private double distance = START_DISTANCE;
     private boolean spinning = true;
     private RenderMode mode = RenderMode.SOLID;
+    private boolean helpVisible;
+    private boolean hudVisible = true;
     private WindowActions windowActions;
 
     private int lastX;   
@@ -51,6 +53,14 @@ public final class Controls extends MouseAdapter implements KeyListener {
 
     public synchronized RenderMode getMode() {
         return mode;
+    }
+
+    public synchronized boolean isHelpVisible() {
+        return helpVisible;
+    }
+
+    public synchronized boolean isHudVisible() {
+        return hudVisible;
     }
 
     public synchronized void resetView() {
@@ -102,6 +112,12 @@ public final class Controls extends MouseAdapter implements KeyListener {
                     return;
                 case KeyEvent.VK_R:
                     resetView();
+                    return;
+                case KeyEvent.VK_H:
+                    helpVisible = !helpVisible;
+                    return;
+                case KeyEvent.VK_F3:
+                    hudVisible = !hudVisible;
                     return;
                 case KeyEvent.VK_F11:
                     actions = windowActions;

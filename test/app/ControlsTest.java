@@ -55,6 +55,7 @@ class ControlsTest {
     void resetRestoresOrbitAndKeysToggleModeAndSpinning() {
         Controls controls = new Controls();
         Vec3 initial = controls.camera(1).getPosition();
+        assertEquals(3.5, initial.length(), EPSILON);
         controls.mousePressed(mouse(MouseEvent.MOUSE_PRESSED, 0, 0));
         controls.mouseDragged(mouse(MouseEvent.MOUSE_DRAGGED, 20, 20));
         press(controls, KeyEvent.VK_R);
@@ -73,6 +74,24 @@ class ControlsTest {
         assertFalse(controls.isSpinning());
         press(controls, KeyEvent.VK_SPACE);
         assertTrue(controls.isSpinning());
+    }
+
+    @Test
+    void helpAndHudKeysToggleTheirVisibilityIndependently() {
+        Controls controls = new Controls();
+        assertFalse(controls.isHelpVisible());
+        assertTrue(controls.isHudVisible());
+
+        press(controls, KeyEvent.VK_H);
+        assertTrue(controls.isHelpVisible());
+        press(controls, KeyEvent.VK_F3);
+        assertFalse(controls.isHudVisible());
+        assertTrue(controls.isHelpVisible());
+
+        press(controls, KeyEvent.VK_H);
+        press(controls, KeyEvent.VK_F3);
+        assertFalse(controls.isHelpVisible());
+        assertTrue(controls.isHudVisible());
     }
 
     private MouseEvent mouse(int id, int x, int y) {
