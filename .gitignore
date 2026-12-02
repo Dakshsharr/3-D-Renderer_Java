@@ -11,3 +11,7 @@ target/
 .classpath
 .settings/
 
+
+# Model library database (created on first run)
+renderer.db
+renderer.db-journal

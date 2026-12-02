@@ -25,10 +25,11 @@ public final class RenderPanel extends JPanel {
     private static final Font HELP_KEY_FONT = new Font(MONOSPACED_FAMILY, Font.BOLD, 12);
     private static final Font HINT_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 11).deriveFont(11.5f);
     private static final String[] HELP_KEYS = {
-        "drag", "wheel", "W", "space", "R", "F11", "Ctrl+O", "H"
+        "drag", "wheel", "W", "space", "R", "F11", "Ctrl+O", "Ctrl+L", "H"
     };
     private static final String[] HELP_DESCRIPTIONS = {
-        "orbit", "zoom", "wireframe", "spin", "reset view", "fullscreen", "open model", "hide this help"
+        "orbit", "zoom", "wireframe", "spin", "reset view", "fullscreen", "upload model", "model library",
+        "hide this help"
     };
 
     private static String chooseMonospacedFamily() {
